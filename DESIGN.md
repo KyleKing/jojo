@@ -69,7 +69,8 @@ commit-id cache for this, and neither is needed.
 **jj draws the graph, jojo parses it.** The log runs with the graph on and a one-line
 template whose fields are separated by US (`\x1f`). A line carrying that byte is a
 revision, and the text before its first field is the graph prefix jj drew. A line without
-it is a connector or an elision marker, rendered in place and skipped by the cursor. Graph
+it is a connector or an elision marker, rendered in place and skipped by the cursor (`\c` hides
+them, ending the row above an elision on `~`). Graph
 width is measured across revision rows only, because jj writes prose on some connectors
 (`~  (elided revisions)`) that would otherwise drag the table right.
 

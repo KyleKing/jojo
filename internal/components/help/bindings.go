@@ -60,6 +60,7 @@ const (
 	ActionPreview       = "preview"
 	ActionFiles         = "files"
 	ActionCompare       = "compare"
+	ActionCompact       = "compact-graph"
 	ActionNew           = "new"
 	ActionNewPlaced     = "new-placed"
 	ActionEdit          = "edit"
@@ -370,6 +371,7 @@ func logBindings() []keys.Binding {
 			keys.Log|Outline|keys.View),
 		b(ActionFiles, GroupLook, "files in the revision", "files", "l"),
 		b(ActionCompare, GroupLook, "diff against another revision", "compare", "="),
+		b(ActionCompact, GroupLook, "compact the graph: hide its connector rows", "compact", `\ c`),
 		b(ActionNew, GroupWrite, "new on the revision (two or more checked: a merge)", "new", "n"),
 		b(ActionNewPlaced, GroupPlace, "new, choosing where it goes", "new…", "N"),
 		b(ActionEdit, GroupWrite, "edit", "edit", "e"),

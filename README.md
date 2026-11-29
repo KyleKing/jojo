@@ -107,6 +107,7 @@ can follow it; `Esc` drops it. The ones worth knowing before you start:
 | `j` / `k`, `gg` / `G`, `Ctrl+d` / `Ctrl+u` | move a revision (skipping graph connectors), top / bottom, half a page |
 | `@` | jump to the working copy |
 | `space` / `Esc` | check a revision, or clear the checks. While any are checked the footer counts them and `a` `n` `y` `r` `s` `P` run over all of them instead of the cursor; a write that goes through clears them. In the file list `space` checks files for `s`, `S`, and `c` (below). A check never writes |
+| `\c` | compact the graph: hide the rows that only draw connectors, keeping a `~` where jj elided history; again for the full graph |
 | `/` | search the log, stepping matches with `Ctrl+n` and `Ctrl+p` |
 | `:` | the command palette: search every action by its words, its jj command, or git's (`amend` finds squash, `stash` and `checkout` find new, `branch` finds bookmarks), and `Enter` runs it; `squash -i` opens squash's picker with `-i` on. After a run the footer names the key that would have done it. `:next` and `:tips off` are here too |
 | `L` | edit the revset, which re-filters the log as you type; `Tab` completes, `Enter` returns to the log |

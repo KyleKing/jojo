@@ -62,6 +62,11 @@ var abouts = map[string]about{
 			"(on @) c commits the checked ones: git add and git commit in one step, with no index between.",
 		related: []string{ActionSplit, ActionSquash},
 	},
+	ActionCompact: {
+		also: []string{"dense", "connector", "short graph"},
+		prose: "Hides the rows that only draw the graph's connectors, so more revisions fit. A ~ stays " +
+			"where history is elided.",
+	},
 	ActionCompare: {
 		cmd: "jj diff --from <a> --to <b>", also: []string{"range-diff", "compare"},
 		prose: "Diffs the revision against another one you pick.",

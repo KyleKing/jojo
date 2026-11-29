@@ -370,6 +370,10 @@ func (m Model) panelAction(action string) (tea.Model, tea.Cmd, bool) {
 		return m, m.redo(), true
 	case keys.ActionReload:
 		return m, m.loadLog(m.revset), true
+	case help.ActionCompact:
+		cmd := m.toggleCompact()
+
+		return m, cmd, true
 	case keys.ActionBack:
 		if len(m.log.Checked()) == 0 {
 			return m, nil, true
@@ -391,6 +395,17 @@ func (m Model) panelAction(action string) (tea.Model, tea.Cmd, bool) {
 	}
 
 	return m.repoAction(action)
+}
+
+// toggleCompact says which way it went, since a linear history draws the same either way.
+func (m *Model) toggleCompact() tea.Cmd {
+	m.log.SetCompact(!m.log.Compact())
+
+	if m.log.Compact() {
+		return m.say("compact graph: connector rows hidden")
+	}
+
+	return m.say("full graph")
 }
 
 // repoAction covers the panels and the reads of the repository as a whole.

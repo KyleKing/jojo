@@ -47,6 +47,7 @@ enter    diff the revision                                          jj diff -r <
 p        dock the diff beside the log, following the cursor         jj diff -r <rev> --git
 l        files in the revision                                      jj diff -r <rev> --summary
 =        diff against another revision                              jj diff --from <a> --to <b>
+\c       compact the graph: hide its connector rows                 
 ── Rewrite
 n        new on the revision (two or more checked: a merge)         jj new <revs>
 e        edit                                                       jj edit <rev>

@@ -69,11 +69,14 @@ type Model struct {
 	unread        map[string]string
 	searchPattern string
 	rows          []jj.LogRow
+	// source is every row read; rows is what is drawn of it.
+	source    []jj.LogRow
 	matchRows     []int
 	cursor        int
 	top           int
 	width         int
 	height        int
+	compact       bool
 }
 
 // New returns an empty log. Call SetRows once jj has answered.
@@ -101,11 +104,12 @@ func (m *Model) SetRows(rows []jj.LogRow) {
 		held = rev.ChangeID
 	}
 
-	m.rows = rows
+	m.source = rows
+	m.rows = visibleRows(rows, m.compact)
 	m.cursor = 0
 
 	if held != "" {
-		for i, row := range rows {
+		for i, row := range m.rows {
 			if row.Revision != nil && row.Revision.ChangeID == held {
 				m.cursor = i
 

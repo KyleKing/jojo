@@ -141,6 +141,39 @@ func TestViewAtWidths(t *testing.T) {
 	}
 }
 
+// Compact drops the connector rows, marks the revision above elided history, holds the cursor on
+// its revision, and survives the next read.
+func TestSetCompact_HidesConnectorRows(t *testing.T) {
+	t.Parallel()
+
+	m := newModel(fixture(), 80, 20)
+	m.Focus("twnsvwmr")
+
+	full := tuitest.StripANSI(m.View())
+
+	m.SetCompact(true)
+	m.SetRows(fixture())
+
+	got := tuitest.StripANSI(m.View())
+	if strings.Contains(got, "├───╯") || !strings.Contains(full, "├───╯") {
+		t.Errorf("compact draws:\n%s", got)
+	}
+
+	if strings.Contains(got, "elided revisions") {
+		t.Errorf("compact keeps the elided line:\n%s", got)
+	}
+
+	if rev := m.Selected(); rev == nil || rev.ChangeID != "twnsvwmr" {
+		t.Errorf("the cursor moved to %+v", rev)
+	}
+
+	m.SetCompact(false)
+
+	if got := tuitest.StripANSI(m.View()); got != full {
+		t.Errorf("turning compact off draws:\n%s\nwant:\n%s", got, full)
+	}
+}
+
 // The cursor steps by revisions, so a connector between two rows is never
 // selectable and never a dead keypress.
 func TestCursorSkipsGraphOnlyRows(t *testing.T) {
