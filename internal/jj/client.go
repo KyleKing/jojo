@@ -366,6 +366,10 @@ func subcommand(args []string) string {
 	var verbs []string
 
 	for _, arg := range args {
+		if strings.HasPrefix(arg, "-") && len(verbs) == 0 {
+			continue
+		}
+
 		if strings.HasPrefix(arg, "-") || len(verbs) == maxVerbs {
 			break
 		}
