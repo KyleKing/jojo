@@ -88,7 +88,7 @@ func Cells(r jj.Revision) map[string]string {
 		ColDesc:      description(r),
 		ColSize:      size(r),
 		ColAuthor:    authorHandle(r.AuthorEmail),
-		ColAge:       compactAge(r.Age),
+		ColAge:       ShortAge(r.Age),
 	}
 }
 
@@ -163,7 +163,8 @@ var ageUnits = map[string]string{
 	"year": "y", "years": "y",
 }
 
-func compactAge(ago string) string {
+// ShortAge abbreviates jj's "3 months ago" to "3mo", answering any other text unchanged.
+func ShortAge(ago string) string {
 	count, rest, found := strings.Cut(ago, " ")
 	if !found {
 		return ago

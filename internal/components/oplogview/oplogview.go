@@ -10,6 +10,7 @@ import (
 	"github.com/kyleking/aragonite/tui/table"
 
 	"github.com/kyleking/jojo/internal/components/listview"
+	"github.com/kyleking/jojo/internal/components/logview"
 	"github.com/kyleking/jojo/internal/jj"
 	"github.com/kyleking/jojo/internal/ui"
 )
@@ -229,8 +230,8 @@ func (m Model) View(width, height int) string {
 // so the ids line up.
 const currentMarker = "@ "
 
-// ageWidth keeps the ids in a column, since jj's ages run from "2 minutes ago" to "3 months ago".
-const ageWidth = 14
+// ageWidth keeps the ids in a column; the widest short age is "11mo".
+const ageWidth = 4
 
 func (m Model) row(op jj.Operation, selected bool) listview.Row {
 	marker := strings.Repeat(" ", len(currentMarker))
@@ -244,7 +245,8 @@ func (m Model) row(op jj.Operation, selected bool) listview.Row {
 		style = m.skin.Selected
 	}
 
-	text := marker + table.Pad(op.Age, ageWidth, table.AlignLeft) + " " + op.ID + " " + op.Description
+	age := table.Pad(logview.ShortAge(op.Age), ageWidth, table.AlignRight)
+	text := marker + age + " " + op.ID + " " + op.Description
 	if op.Args == "" || selected {
 		return listview.Row{Text: joinArgs(text, op.Args), Style: style}
 	}

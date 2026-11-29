@@ -33,7 +33,7 @@ func drainMsg[T any](cmd tea.Cmd) (T, bool) {
 }
 
 func op(id, description string, current bool) jj.Operation {
-	return jj.Operation{ID: id, Description: description, Age: "1m", Current: current}
+	return jj.Operation{ID: id, Description: description, Age: "1 minute ago", Current: current}
 }
 
 func TestOpenPlacesCursorOnCurrentOperation(t *testing.T) {

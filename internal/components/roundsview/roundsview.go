@@ -12,6 +12,7 @@ import (
 	"github.com/kyleking/aragonite/tui/table"
 
 	"github.com/kyleking/jojo/internal/components/listview"
+	"github.com/kyleking/jojo/internal/components/logview"
 	"github.com/kyleking/jojo/internal/rounds"
 	"github.com/kyleking/jojo/internal/ui"
 )
@@ -131,7 +132,7 @@ func (m Model) View(width, height int) string {
 const (
 	spanWidth = 7
 	verbWidth = 28
-	ageWidth  = 15
+	ageWidth  = 4
 )
 
 func (m Model) row(e entry, selected bool) listview.Row {
@@ -153,7 +154,7 @@ func (m Model) row(e entry, selected bool) listview.Row {
 
 	text := "  " + table.Pad(span, spanWidth, table.AlignLeft) + " " +
 		table.PadTrim(r.Label(), verbWidth, table.AlignLeft, table.TrimRight) + " " +
-		table.PadTrim(r.Age, ageWidth, table.AlignLeft, table.TrimRight) + " " + r.Size()
+		table.PadTrim(logview.ShortAge(r.Age), ageWidth, table.AlignRight, table.TrimRight) + " " + r.Size()
 
 	return listview.Row{Text: text, Style: m.face(selected, face)}
 }
