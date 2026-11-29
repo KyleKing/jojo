@@ -1,3 +1,13 @@
+## v0.32.0 (2026-11-29)
+
+### Feat
+
+- **diff**: fold generated files in the diff panes on za, zR, and zM
+- **log**: highlight the unique prefix of each change id
+- **diff**: open the pane on an empty diff
+- **log**: toggle a compact graph that hides connector rows on \c
+- **oplog**: shorten ages in the operation and rounds lists
+
 ## v0.31.1 (2026-11-29)
 
 ### Fix
