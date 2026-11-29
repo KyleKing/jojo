@@ -34,6 +34,15 @@ func TestCheckInstalledAndRoot(t *testing.T) {
 	}
 }
 
+func TestRootNamesTheReasonWhenTheDirectoryDoesNotExist(t *testing.T) {
+	t.Parallel()
+
+	_, err := jj.NewClient(filepath.Join(t.TempDir(), "missing")).Root(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "no such file or directory") {
+		t.Fatalf("Root error = %v, want the missing directory named", err)
+	}
+}
+
 func TestDefaultRevset(t *testing.T) {
 	t.Parallel()
 

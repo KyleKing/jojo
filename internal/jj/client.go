@@ -230,7 +230,7 @@ func (c *Client) runLocked(ctx context.Context, write writing, args ...string) (
 	}
 
 	if err != nil {
-		return "", "", wrapJJError(args, stderr.String())
+		return "", "", wrapJJError(args, stderrOr(stderr.String(), err))
 	}
 
 	return stdout.String(), stderr.String(), nil
@@ -310,6 +310,16 @@ func FullOutput(err error) string {
 	var failed *CommandError
 	if errors.As(err, &failed) {
 		return failed.Output()
+	}
+
+	return err.Error()
+}
+
+// stderrOr is jj's own complaint, or the reason the process never started when jj wrote none, as
+// with a working directory that does not exist.
+func stderrOr(stderr string, err error) string {
+	if strings.TrimSpace(stderr) != "" {
+		return stderr
 	}
 
 	return err.Error()
