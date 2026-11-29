@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -36,6 +37,10 @@ func TestCheckInstalledAndRoot(t *testing.T) {
 
 func TestRootNamesTheReasonWhenTheDirectoryDoesNotExist(t *testing.T) {
 	t.Parallel()
+
+	if _, err := exec.LookPath("jj"); err != nil {
+		t.Skip("jj is not installed; skipping")
+	}
 
 	_, err := jj.NewClient(filepath.Join(t.TempDir(), "missing")).Root(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "jj root: ") ||
