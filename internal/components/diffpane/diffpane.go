@@ -43,24 +43,26 @@ const (
 // Model is the pane's state: the diff text it was opened with, kept so a resize re-renders rather
 // than re-reads, and the scroll position over the rendered lines.
 type Model struct {
-	skin  ui.Skin
-	title string
-	text  string
-	// files are the row indexes where each file's header lands, so [ and ] can step the cursor
-	// between them, and paths names the file each one heads.
-	files []int
-	paths []string
-	// last is the motion n repeats, and hints the keys the framed pane's footer offers.
-	last  motion
-	hints []keyhint.Hint
 	// read says which hunks draw as read, nil for none.
 	read ReadFunc
-	// colors keeps the diffs this pane has drawn, each
-	// with whatever of it has been lexed.
-	colors *colorCache
+	skin ui.Skin
 	// sheet is the diff on show as documents, which draw the rows a frame shows and no others. The
 	// list holds row numbers.
 	sheet *sheet
+	// colors keeps the diffs this pane has drawn, each
+	// with whatever of it has been lexed.
+	colors *colorCache
+	title  string
+	text   string
+	// files are the row indexes where each file's header lands, so [ and ] can step the cursor
+	// between them, and paths names the file each one heads.
+	files []int
+	// hints are the keys the framed pane's footer offers, and last the motion n repeats.
+	hints []keyhint.Hint
+	last  motion
+	paths []string
+	// folds survives a close, so a file opened once stays open in the next diff that touches it.
+	folds folds
 	list  listview.Model[int]
 	width int
 	// sideBySide survives a close, so the layout chosen once holds for the next diff too.

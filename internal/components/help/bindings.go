@@ -162,7 +162,7 @@ var unsupported = []string{
 	keys.ActionSideOld, keys.ActionSideNew, keys.ActionFilter,
 	keys.ActionVisual, keys.ActionWhitespace, keys.ActionCosmetic, keys.ActionMoreContext,
 	keys.ActionLessContext,
-	keys.ActionFoldToggle, keys.ActionFoldInvert, keys.ActionFoldOpenAll, keys.ActionFoldAll,
+	keys.ActionFoldInvert,
 	keys.ActionFrameMiddle, keys.ActionFrameTop, keys.ActionFrameBottom,
 	keys.ActionViewWrap, keys.ActionViewNumbers, keys.ActionViewRefine, keys.ActionViewGrammar,
 	keys.ActionViewImages, keys.ActionViewCycle,
@@ -257,6 +257,9 @@ func sharedBindings() []keys.Binding {
 
 	for i := range shared {
 		shared[i].Contexts = sharedContexts(shared[i])
+		if what, ok := foldWhat[shared[i].Action]; ok {
+			shared[i].What = what
+		}
 	}
 
 	for _, ctx := range []keys.Context{PickRebase, PickSquash, PickDuplicate, PickNew, PickRestore} {
@@ -278,12 +281,25 @@ func sharedBindings() []keys.Binding {
 	return shared
 }
 
-// jumpContexts are where the jumps answer. Labels go on the log's rows, which a picker walks too, and
-// on the file list's; the log and the file list keep a jump list each, and the op log answers the
-// same keys itself.
+// foldWhat narrows the shared fold keys to what jojo's diffs fold.
 //
 //nolint:gochecknoglobals // a fixed table, read only.
-var jumpContexts = map[string]keys.Context{
+var foldWhat = map[string]string{
+	keys.ActionFoldToggle:  "open or collapse this generated file",
+	keys.ActionFoldOpenAll: "open every generated file",
+	keys.ActionFoldAll:     "collapse every generated file",
+}
+
+// fixedContexts are the shared actions whose screens jojo states outright. Labels go on the log's
+// rows, which a picker walks too, and on the file list's; the log and the file list keep a jump list
+// each, and the op log answers the same keys itself. The log's z page is kept for graph folds, so the
+// fold keys answer in a diff alone.
+//
+//nolint:gochecknoglobals // a fixed table, read only.
+var fixedContexts = map[string]keys.Context{
+	keys.ActionFoldToggle:  keys.View,
+	keys.ActionFoldOpenAll: keys.View,
+	keys.ActionFoldAll:     keys.View,
 	keys.ActionLabelJump:   keys.Log | keys.Picker | pickScreens | keys.List,
 	keys.ActionJumpBack:    keys.Log | keys.List,
 	keys.ActionJumpForward: keys.Log | keys.List,
@@ -295,7 +311,7 @@ const everywhere = ^keys.Context(0)
 // sharedContexts is where jojo answers a shared binding: the log and the diff for most, with the
 // modes of the log taking only what they handle.
 func sharedContexts(b keys.Binding) keys.Context {
-	if ctx, ok := jumpContexts[b.Action]; ok {
+	if ctx, ok := fixedContexts[b.Action]; ok {
 		return ctx
 	}
 

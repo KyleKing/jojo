@@ -700,8 +700,15 @@ func (m *Model) stepUnread(v readView, dir int) tea.Cmd {
 	pos := position(v)
 	change := v.state.change
 
+	at, _, _ := v.pane.HunkAt()
+
 	for i := pos + dir; i >= 0 && i < len(shown); i += dir {
 		if !m.unread(change, string(shown[i].ID)) {
+			continue
+		}
+
+		// The cursor is already on a collapsed file's heading, which is as near its hunks as it gets.
+		if shown[i].Path == at && v.pane.Folded(at) {
 			continue
 		}
 

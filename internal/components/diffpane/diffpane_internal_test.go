@@ -525,3 +525,75 @@ func TestDockView_DrawsOnlyTheRowsAroundTheWindow(t *testing.T) {
 		})
 	}
 }
+
+const lockDiff = `diff --git a/go.sum b/go.sum
+index 0000000..1111111 100644
+--- a/go.sum
++++ b/go.sum
+@@ -1 +1 @@
+-old sum
++new sum
+@@ -20 +20 @@
+-old other
++new other
+diff --git a/b.txt b/b.txt
+index 0000000..2222222 100644
+--- a/b.txt
++++ b/b.txt
+@@ -1 +1 @@
+-old b
++new b
+`
+
+// A generated file draws collapsed, its hunks answered by its heading, until it is opened; hunk
+// motions step over it meanwhile, and a read one still marks its heading.
+func TestGeneratedFilesFold(t *testing.T) {
+	t.Parallel()
+
+	m := NewDocked(ui.New(theme.Macchiato()))
+	m.Show("diff", lockDiff, 80, "")
+
+	text := func() string { return ansi.Strip(strings.Join(m.Lines(), "\n")) }
+
+	if !m.Folded("go.sum") || strings.Contains(text(), "new sum") || !strings.Contains(text(), "new b") {
+		t.Fatalf("go.sum is not drawn collapsed:\n%s", text())
+	}
+
+	if !m.JumpHunk("go.sum", 1) || m.list.Cursor() != m.files[0] {
+		t.Errorf("a collapsed file's hunk lands on row %d, want its heading", m.list.Cursor())
+	}
+
+	m.SetRead(func(path string, _ int) bool { return path == "go.sum" })
+
+	if !m.isRead(m.files[0]) {
+		t.Error("a collapsed file read whole does not mark its heading")
+	}
+
+	m.StepHunk(1)
+
+	if path, _, _ := m.HunkAt(); path != "b.txt" {
+		t.Errorf("]h from the collapsed file landed in %q", path)
+	}
+
+	if m.ToggleFold() {
+		t.Error("a file that is not generated folded")
+	}
+
+	m.JumpHunk("go.sum", -1)
+
+	if !m.ToggleFold() || !strings.Contains(text(), "new sum") || m.FileHunks("go.sum") != 2 {
+		t.Fatalf("za did not open go.sum:\n%s", text())
+	}
+
+	m.FoldAll(false)
+
+	if !m.Folded("go.sum") {
+		t.Error("zM left go.sum open")
+	}
+
+	m.FoldAll(true)
+
+	if m.Folded("go.sum") {
+		t.Error("zR left go.sum collapsed")
+	}
+}

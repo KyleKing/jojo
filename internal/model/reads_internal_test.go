@@ -405,6 +405,46 @@ func TestReads_GatesSayWhy(t *testing.T) {
 	}
 }
 
+// ]u stops once on a collapsed generated file's heading and goes on past it rather than aiming at
+// its hidden hunks again, and za opens it from the keyboard.
+func TestReads_UnreadStepsPastACollapsedFile(t *testing.T) {
+	t.Parallel()
+
+	for _, pane := range readPanes {
+		t.Run(pane.name, func(t *testing.T) {
+			t.Parallel()
+
+			dir := liveRepo(t)
+			for _, name := range []string{"a.txt", "go.sum", "z.txt"} {
+				if err := os.WriteFile(filepath.Join(dir, name), []byte(name+"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			jjRun(t, dir, "commit", "-m", "two")
+
+			m := press(t, readsModel(t, dir, "two", seen.Open(t.TempDir())), pane.open...)
+
+			stops := make([]string, 0, 3)
+
+			for range cap(stops) {
+				m = press(t, m, "]", "u")
+				path, _, _ := pane.view(&m).pane.HunkAt()
+				stops = append(stops, path)
+			}
+
+			if got := strings.Join(stops, " "); got != "a.txt go.sum z.txt" {
+				t.Errorf("]u stopped on %q", got)
+			}
+
+			m = press(t, m, "[", "u")
+			if m = press(t, m, "z", "a"); pane.view(&m).pane.Folded("go.sum") {
+				t.Errorf("za left go.sum collapsed: %q", m.message)
+			}
+		})
+	}
+}
+
 func TestFilterDiff_KeepsOnlyTheHunksAsked(t *testing.T) {
 	t.Parallel()
 

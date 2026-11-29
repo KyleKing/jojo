@@ -30,6 +30,10 @@ space    mark the hunk read
 ── Read
 U        only what is unread                                        
 H        choose the round to compare against                        jj evolog -r <rev>
+── Fold
+za       open or collapse this generated file                       
+zR       open every generated file                                  
+zM       collapse every generated file                              
 ── View
 \s       side by side                                               
 ── Look

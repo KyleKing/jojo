@@ -47,6 +47,7 @@ type ColoredMsg struct {
 // drawKey is everything a diff's rows depend on beyond the skin, which a pane never changes.
 type drawKey struct {
 	text       string
+	folds      folds
 	width      int
 	sideBySide bool
 }
@@ -58,6 +59,7 @@ type drawKey struct {
 type sheet struct {
 	draw  func(line string) string
 	opts  render.Options
+	folds folds
 	parts []part
 	files []int
 	paths []string
@@ -83,6 +85,8 @@ type part struct {
 	path string
 	at   int
 	n    int
+	// generated marks a file jj-diff knows as generated, and folded one drawn collapsed.
+	generated, folded bool
 }
 
 // parse splits key's diff into a document per file and its prose lines, drawing nothing yet. The
@@ -100,7 +104,8 @@ func (m *Model) parse(key drawKey) *sheet {
 	}
 
 	skin, width := m.skin, key.width
-	sh := &sheet{opts: opts, hunks: map[int][]int{}, draw: func(line string) string { return prose(skin, line, width) }}
+	draw := func(line string) string { return prose(skin, line, width) }
+	sh := &sheet{opts: opts, folds: key.folds, hunks: map[int][]int{}, draw: draw}
 
 	for _, seg := range segments(key.text) {
 		if !seg.diff {
@@ -126,21 +131,28 @@ func (m *Model) parse(key drawKey) *sheet {
 // addFile parses one file's diff into a document after the rows the sheet already has, and records
 // its header row when the document draws one.
 func (sh *sheet) addFile(text string) {
-	doc := render.New(text, sh.opts)
+	path := ""
+
+	match := gitFileRE.FindStringSubmatch(text)
+	if match != nil {
+		path = match[1]
+	}
+
+	doc, generated, folded := document(text, path, sh.opts, sh.folds)
 
 	n := doc.Len()
 	if n == 0 {
 		return
 	}
 
-	p := part{doc: doc, text: text, at: sh.rows, n: n}
+	p := part{doc: doc, text: text, at: sh.rows, n: n, generated: generated, folded: folded}
 
 	// jj-diff heads every file it draws with one `<M|A|D|R> path` row, so the file's first row is its
 	// header and needs no drawing to find.
-	if match := gitFileRE.FindStringSubmatch(text); match != nil {
+	if match != nil {
 		sh.files = append(sh.files, sh.rows)
-		sh.paths = append(sh.paths, match[1])
-		p.path = match[1]
+		sh.paths = append(sh.paths, path)
+		p.path = path
 	}
 
 	sh.parts = append(sh.parts, p)
@@ -349,7 +361,7 @@ func (sh *sheet) fileHunks(f int) []int {
 	}
 
 	p := sh.parts[f]
-	if p.doc == nil {
+	if p.doc == nil || p.folded {
 		return nil
 	}
 
@@ -465,7 +477,7 @@ func (m *Model) keyFor(text string) drawKey {
 		width = m.width
 	}
 
-	return drawKey{text: text, width: width, sideBySide: m.sideBySide}
+	return drawKey{text: text, width: width, sideBySide: m.sideBySide, folds: m.folds}
 }
 
 // Colorize starts lexing the files near the cursor that nothing has started on, and answers a command

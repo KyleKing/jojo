@@ -305,6 +305,10 @@ func (m Model) dispatchView(action string) (tea.Model, tea.Cmd) {
 		cmd := m.toggleOnlyUnread()
 
 		return m, cmd
+	case keys.ActionFoldToggle, keys.ActionFoldOpenAll, keys.ActionFoldAll:
+		cmd := m.foldPane(pane, action)
+
+		return m, cmd
 	case keys.ActionViewSideBySide:
 		pane.ToggleSideBySide()
 
@@ -328,6 +332,19 @@ func (m Model) dispatchView(action string) (tea.Model, tea.Cmd) {
 	}
 
 	return m, nil
+}
+
+// foldPane opens and collapses the generated files of a diff.
+func (m *Model) foldPane(pane *diffpane.Model, action string) tea.Cmd {
+	if action != keys.ActionFoldToggle {
+		pane.FoldAll(action == keys.ActionFoldOpenAll)
+	} else if !pane.ToggleFold() {
+		return m.say("only a generated file folds, and the cursor is in none")
+	}
+
+	m.settleHeld()
+
+	return nil
 }
 
 // paneObjects are the diff pane's names for the shared ] and [ objects.

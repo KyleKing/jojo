@@ -71,7 +71,8 @@ func (m *Model) JumpHunk(path string, k int) bool {
 		return false
 	}
 
-	if k < 0 {
+	// A collapsed file's heading stands for all of its hunks.
+	if k < 0 || m.sheet.parts[f].folded {
 		m.list.Jump(m.sheet.parts[f].at)
 
 		return true
@@ -114,11 +115,17 @@ func (m Model) isRead(i int) bool {
 
 	rows := m.sheet.fileHunks(f)
 	if i == p.at {
-		if len(rows) == 0 {
+		hunks := len(rows)
+		if p.folded {
+			_, cut := splitHunks(p.text)
+			hunks = len(cut)
+		}
+
+		if hunks == 0 {
 			return false
 		}
 
-		for k := range rows {
+		for k := range hunks {
 			if !m.read(p.path, k) {
 				return false
 			}
