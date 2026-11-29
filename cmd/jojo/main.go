@@ -127,19 +127,39 @@ func openReads(root string) *seen.Store {
 	return seen.Open(dir)
 }
 
-func run() error {
-	repo := flag.String("repo", ".", "`path` of the repository to browse")
-	revset := flag.String("r", "", "`revset` to log, defaulting to the repository's revsets.log")
-	showVersion := flag.Bool("version", false, "print the version and exit")
-	flag.Usage = func() { usage(flag.CommandLine.Output(), flag.CommandLine) }
+type cliOptions struct {
+	repo        string
+	revset      string
+	showVersion bool
+}
+
+// parseFlags reads the command line, printing usage with jojo's own screen rather than the flag
+// package's.
+func parseFlags() cliOptions {
+	var opts cliOptions
+
+	flag.StringVar(&opts.repo, "repo", ".", "`path` of the repository to browse")
+	flag.StringVar(&opts.revset, "r", "", "`revset` to log, defaulting to the repository's revsets.log")
+	flag.BoolVar(&opts.showVersion, "version", false, "print the version and exit")
+	flag.Usage = func() {
+		if err := usage(flag.CommandLine.Output(), flag.CommandLine); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		}
+	}
 	flag.Parse()
+
+	return opts
+}
+
+func run() error {
+	cli := parseFlags()
 
 	rec := keyusage.Open(model.UsageApp)
 	defer rec.Close() //nolint:errcheck // a log that fails to close has nothing left to report
 
 	rec.Invoke(cliRoot(flag.CommandLine), os.Args[1:])
 
-	if *showVersion {
+	if cli.showVersion {
 		fmt.Printf("jojo %s (commit: %s, built: %s)\n", version, commit, date)
 
 		return nil
@@ -160,12 +180,12 @@ func run() error {
 
 	ctx := context.Background()
 
-	client := jj.NewClient(*repo)
+	client := jj.NewClient(cli.repo)
 	if err := client.CheckInstalled(); err != nil {
 		return fmt.Errorf("jj is not usable: %w", err)
 	}
 
-	root, configured, err := probe(ctx, client, *revset == "")
+	root, configured, err := probe(ctx, client, cli.revset == "")
 	if err != nil {
 		return err
 	}
@@ -176,8 +196,8 @@ func run() error {
 			"&& git fetch --refetch", errFilteredClone, why, root)
 	}
 
-	if *revset == "" {
-		*revset = configured
+	if cli.revset == "" {
+		cli.revset = configured
 	}
 
 	pressed := loadSeen(rec, keys)
@@ -201,7 +221,7 @@ func run() error {
 		opts.Reads = reads
 	}
 
-	build := func(dark bool) tea.Model { return model.New(ctx, client, pick(dark), root, *revset, opts) }
+	build := func(dark bool) tea.Model { return model.New(ctx, client, pick(dark), root, cli.revset, opts) }
 
 	// A theme left to the terminal is asked for inside the program, where its answer cannot eat a key.
 	var app tea.Model = launch.New(build)

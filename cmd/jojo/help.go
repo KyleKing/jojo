@@ -9,7 +9,7 @@ import (
 
 // usage prints what jojo does, how to start it, and where the rest of the keys are, with the flags
 // read from fs so the text cannot drift from the parser.
-func usage(w io.Writer, fs *flag.FlagSet) {
+func usage(w io.Writer, fs *flag.FlagSet) error {
 	var flags strings.Builder
 
 	fs.VisitAll(func(f *flag.Flag) {
@@ -27,7 +27,7 @@ func usage(w io.Writer, fs *flag.FlagSet) {
 		fmt.Fprintf(&flags, "  %-16s %s\n", name, what)
 	})
 
-	fmt.Fprintf(w, `jojo: a terminal UI for Jujutsu
+	_, err := fmt.Fprintf(w, `jojo: a terminal UI for Jujutsu
 
 Usage:
   jojo [flags] [%[1]s]
@@ -39,4 +39,6 @@ Flags:
 %s
 Press ? in the app for every key.
 `, keysCommand, keysCommand, "report which keys you use and which you never press", flags.String())
+
+	return err //nolint:wrapcheck // a failed write to the terminal has nothing to add
 }

@@ -48,7 +48,9 @@ func TestUsageNamesEveryFlagAndCommand(t *testing.T) {
 
 	var out strings.Builder
 
-	usage(&out, fs)
+	if err := usage(&out, fs); err != nil {
+		t.Fatal(err)
+	}
 
 	for _, want := range []string{"Usage:", "--repo <path>", "--version  ", keysCommand, "Press ? in the app"} {
 		if !strings.Contains(out.String(), want) {
