@@ -1,3 +1,16 @@
+## v0.31.0 (2026-11-29)
+
+### Feat
+
+- **cli**: print a usage screen of our own for --help
+
+### Fix
+
+- **cli**: satisfy errcheck, funlen, and lll on the usage screen
+- **config**: drop the revsets field the loader never read
+- **jj**: name the failed command when jj's flags lead the call
+- **jj**: name the reason when a command cannot start
+
 ## v0.30.0 (2026-11-25)
 
 ### Feat
