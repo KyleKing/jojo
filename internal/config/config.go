@@ -18,8 +18,6 @@ type Config struct {
 	// Keys rebinds an action, naming it the way the help legend does: keys.describe = "D". An action
 	// the keymap does not know is an error rather than a line quietly doing nothing.
 	Keys map[string]string `toml:"keys"`
-	// Revsets are the expressions worth keeping, shown in the command palette by name.
-	Revsets map[string]string `toml:"revsets"`
 	// Vim is whether every text field (describe, commit, a bookmark name, -m) edits with a vim
 	// layer: on unless set to false. The field opens in insert mode either way; esc goes to normal
 	// mode and a second esc cancels, where off esc cancels at once.
