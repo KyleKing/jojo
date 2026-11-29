@@ -33,6 +33,8 @@ type Revision struct {
 	// Parents are the parents' commit IDs, in CommitID's form, so ancestry can be walked across the
 	// rows a log read without asking jj again.
 	Parents []string
+	// UniquePrefixLen is how many leading bytes of ChangeID are enough to name the change to jj.
+	UniquePrefixLen int
 	// Added, Removed, and Files arrive after the graph (Stats), and stay zero until they do.
 	Added     int
 	Removed   int

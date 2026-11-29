@@ -16,23 +16,25 @@ import (
 // Styles is the vocabulary the log renders in. The caller owns it, so this
 // package never learns a palette.
 type Styles struct {
-	Graph     lipgloss.Style
-	Change    lipgloss.Style
-	Bookmark  lipgloss.Style
-	Desc      lipgloss.Style
-	Added     lipgloss.Style
-	Removed   lipgloss.Style
-	Files     lipgloss.Style
-	Author    lipgloss.Style
-	Age       lipgloss.Style
-	Selected  lipgloss.Style
-	Immutable lipgloss.Style
-	Conflict  lipgloss.Style
-	Divergent lipgloss.Style
-	Working   lipgloss.Style
-	Checked   lipgloss.Style
-	Header    lipgloss.Style
-	Match     lipgloss.Style
+	Graph  lipgloss.Style
+	Change lipgloss.Style
+	// ChangeRest is what of a change id lies past its unique prefix.
+	ChangeRest lipgloss.Style
+	Bookmark   lipgloss.Style
+	Desc       lipgloss.Style
+	Added      lipgloss.Style
+	Removed    lipgloss.Style
+	Files      lipgloss.Style
+	Author     lipgloss.Style
+	Age        lipgloss.Style
+	Selected   lipgloss.Style
+	Immutable  lipgloss.Style
+	Conflict   lipgloss.Style
+	Divergent  lipgloss.Style
+	Working    lipgloss.Style
+	Checked    lipgloss.Style
+	Header     lipgloss.Style
+	Match      lipgloss.Style
 	// Mark and MarkMuted draw the chips a preview pins on a row: Mark for what the command is about
 	// (the destination, what moves), MarkMuted for what it touches on the way (a rewritten descendant).
 	Mark      lipgloss.Style
@@ -71,12 +73,12 @@ type Model struct {
 	rows          []jj.LogRow
 	// source is every row read; rows is what is drawn of it.
 	source    []jj.LogRow
-	matchRows     []int
-	cursor        int
-	top           int
-	width         int
-	height        int
-	compact       bool
+	matchRows []int
+	cursor    int
+	top       int
+	width     int
+	height    int
+	compact   bool
 }
 
 // New returns an empty log. Call SetRows once jj has answered.
@@ -556,11 +558,33 @@ func (m Model) cells(rev jj.Revision, layout table.Layout, on face) string {
 			continue
 		}
 
+		if col.Key == ColChange && splitsID(rev, width) {
+			rendered = append(rendered, m.changeCell(rev, width, on))
+
+			continue
+		}
+
 		cell := table.PadTrim(text[col.Key], width, col.Align, col.Trim)
 		rendered = append(rendered, on(m.style(rev, col.Key)).Render(cell))
 	}
 
 	return strings.Join(rendered, on(lipgloss.NewStyle()).Render(strings.Repeat(" ", table.Gutter)))
+}
+
+// splitsID reports whether the change id draws its unique prefix apart from the rest. A row whose
+// state colors it whole keeps one face.
+func splitsID(rev jj.Revision, width int) bool {
+	return !rev.Conflict && !rev.Divergent && !rev.Immutable &&
+		rev.UniquePrefixLen > 0 && rev.UniquePrefixLen < len(rev.ChangeID) && len(rev.ChangeID) <= width
+}
+
+// changeCell lifts the prefix a reader can type in place of the whole id.
+func (m Model) changeCell(rev jj.Revision, width int, on face) string {
+	prefix, rest := rev.ChangeID[:rev.UniquePrefixLen], rev.ChangeID[rev.UniquePrefixLen:]
+	pad := strings.Repeat(" ", max(0, width-len(rev.ChangeID)))
+
+	return on(m.style(rev, ColChange)).Render(prefix) + on(m.styles.ChangeRest).Render(rest) +
+		on(lipgloss.NewStyle()).Render(pad)
 }
 
 // markedCell spends the start of the description on the chip, which survives a narrow row better

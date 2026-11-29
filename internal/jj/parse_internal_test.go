@@ -34,7 +34,7 @@ func TestParseLog(t *testing.T) {
 			name: "empty description and no bookmarks",
 			out: "◉ zzzzzzzz" + fieldSep + fieldSep + fieldSep + fieldSep +
 				"" + fieldSep + "a@b.com" + fieldSep + "1 hour ago" + fieldSep + "000000000000" + fieldSep +
-				"zzzzzzzzzzzz" + fieldSep + fieldSep + "\n",
+				"zzzzzzzzzzzz" + fieldSep + fieldSep + fieldSep + "\n",
 			want: []LogRow{{Revision: &Revision{
 				Graph:        "◉ ",
 				ChangeID:     "zzzzzzzz",
@@ -48,27 +48,28 @@ func TestParseLog(t *testing.T) {
 			name: "flags combine immutable, conflict, empty, working copy, and trunk, and parents split on comma",
 			out: "abcdefgh" + fieldSep + fieldSep + fieldSep + fieldSep +
 				"ICE@T" + fieldSep + "a@b.com" + fieldSep + "now" + fieldSep + "c0ffee" + fieldSep +
-				"abcdefghij" + fieldSep + "beef00000001,beef00000002" + fieldSep + "a change\n",
+				"abcdefghij" + fieldSep + "abc" + fieldSep + "beef00000001,beef00000002" + fieldSep + "a change\n",
 			want: []LogRow{{Revision: &Revision{
-				ChangeID:     "abcdefgh",
-				FullChangeID: "abcdefghij",
-				CommitID:     "c0ffee",
-				AuthorEmail:  "a@b.com",
-				Age:          "now",
-				Description:  "a change",
-				Immutable:    true,
-				Conflict:     true,
-				Empty:        true,
-				WorkingCopy:  true,
-				Trunk:        true,
-				Parents:      []string{"beef00000001", "beef00000002"},
+				ChangeID:        "abcdefgh",
+				FullChangeID:    "abcdefghij",
+				CommitID:        "c0ffee",
+				AuthorEmail:     "a@b.com",
+				Age:             "now",
+				Description:     "a change",
+				Immutable:       true,
+				Conflict:        true,
+				Empty:           true,
+				WorkingCopy:     true,
+				Trunk:           true,
+				UniquePrefixLen: 3,
+				Parents:         []string{"beef00000001", "beef00000002"},
 			}}},
 		},
 		{
 			name: "bookmarks split on comma and the same name tracked at two remotes collapses to one",
 			out: "abcdefgh" + fieldSep + "main,feat" + fieldSep + "main,feat" +
 				fieldSep + "main,main" + fieldSep + "" + fieldSep + "a@b.com" + fieldSep +
-				"now" + fieldSep + "c0ffee" + fieldSep + "abcdefghij" + fieldSep + fieldSep + "\n",
+				"now" + fieldSep + "c0ffee" + fieldSep + "abcdefghij" + fieldSep + fieldSep + fieldSep + "\n",
 			want: []LogRow{{Revision: &Revision{
 				ChangeID:        "abcdefgh",
 				FullChangeID:    "abcdefghij",
@@ -84,7 +85,7 @@ func TestParseLog(t *testing.T) {
 			name: "a field adjacent to the separator byte in the ASCII table is not mistaken for it",
 			out: "abcdefgh" + fieldSep + fieldSep + fieldSep + fieldSep +
 				"" + fieldSep + "a@b.com" + fieldSep + "now" + fieldSep + "c0ffee" + fieldSep +
-				"abcdefghij" + fieldSep + fieldSep + "desc with \x1e and \x20 bytes\n",
+				"abcdefghij" + fieldSep + fieldSep + fieldSep + "desc with \x1e and \x20 bytes\n",
 			want: []LogRow{{Revision: &Revision{
 				ChangeID:     "abcdefgh",
 				FullChangeID: "abcdefghij",

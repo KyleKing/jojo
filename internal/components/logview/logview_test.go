@@ -174,6 +174,26 @@ func TestSetCompact_HidesConnectorRows(t *testing.T) {
 	}
 }
 
+// The unique prefix of a change id is drawn apart from the rest, which dims.
+func TestView_LiftsTheUniqueChangeIDPrefix(t *testing.T) {
+	t.Parallel()
+
+	styles := logview.StylesFrom(ui.New(theme.Macchiato()))
+	m := logview.New(styles)
+	m.SetSize(60, 2)
+	m.SetRows([]jj.LogRow{
+		{Revision: &jj.Revision{Graph: "@  ", ChangeID: "zzzzzzzz"}},
+		{Revision: &jj.Revision{Graph: "○  ", ChangeID: "qpvxrstk", UniquePrefixLen: 2}},
+	})
+
+	got := m.View()
+	want := styles.Change.Render("qp") + styles.ChangeRest.Render("vxrstk")
+
+	if !strings.Contains(got, want) {
+		t.Errorf("the row draws %q, want %q in it", got, want)
+	}
+}
+
 // The cursor steps by revisions, so a connector between two rows is never
 // selectable and never a dead keypress.
 func TestCursorSkipsGraphOnlyRows(t *testing.T) {
