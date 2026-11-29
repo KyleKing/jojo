@@ -128,9 +128,10 @@ func openReads(root string) *seen.Store {
 }
 
 func run() error {
-	repo := flag.String("repo", ".", "repository to browse")
-	revset := flag.String("r", "", "revset to log, defaulting to the repository's revsets.log")
+	repo := flag.String("repo", ".", "`path` of the repository to browse")
+	revset := flag.String("r", "", "`revset` to log, defaulting to the repository's revsets.log")
 	showVersion := flag.Bool("version", false, "print the version and exit")
+	flag.Usage = func() { usage(flag.CommandLine.Output(), flag.CommandLine) }
 	flag.Parse()
 
 	rec := keyusage.Open(model.UsageApp)

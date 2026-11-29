@@ -38,3 +38,21 @@ func TestInvokeLogsFlagNamesNotValues(t *testing.T) {
 		t.Fatalf("log = %s", logged)
 	}
 }
+
+func TestUsageNamesEveryFlagAndCommand(t *testing.T) {
+	t.Parallel()
+
+	fs := flag.NewFlagSet("jojo", flag.ContinueOnError)
+	fs.String("repo", ".", "`path` of the repository to browse")
+	fs.Bool("version", false, "print the version")
+
+	var out strings.Builder
+
+	usage(&out, fs)
+
+	for _, want := range []string{"Usage:", "--repo <path>", "--version  ", keysCommand, "Press ? in the app"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("usage lacks %q:\n%s", want, out.String())
+		}
+	}
+}
