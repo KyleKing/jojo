@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/kyleking/aragonite/seen"
+	"github.com/kyleking/aragonite/tui/keys"
 
 	"github.com/kyleking/jojo/internal/components/destpicker"
 	"github.com/kyleking/jojo/internal/components/oplogview"
@@ -92,7 +93,11 @@ func (m Model) openDiff(msg diffLoadedMsg) (tea.Model, tea.Cmd) {
 	case msg.err != nil:
 		m.fail(msg.err)
 	case msg.text == "":
-		m.message = msg.title + ": nothing changed"
+		m.diffRevision = msg.revision
+		m.diff.SetHints(m.keys.Hints(keys.ActionBack))
+		leaveChange(m.fullReads())
+		m.marks.full.title = msg.title
+		m.diff.Open(msg.title, m.emptyDiffNote(msg), m.width)
 	case msg.change != "":
 		m.diffRevision = msg.revision
 		m.diff.SetHints(diffHints(m.keys, !m.marksOff()))
@@ -107,6 +112,18 @@ func (m Model) openDiff(msg diffLoadedMsg) (tea.Model, tea.Cmd) {
 	}
 
 	return m, nil
+}
+
+// emptyDiffNote is what the pane says in place of a diff with nothing in it. A merge is named as one,
+// since its own diff is empty whenever jj's automatic merge of its parents stood.
+func (m Model) emptyDiffNote(msg diffLoadedMsg) string {
+	for _, rev := range revisionsOf(m.rows) {
+		if rev.ChangeID == msg.revision && len(rev.Parents) > 1 && msg.title == "diff "+msg.revision {
+			return msg.revision + " is a merge with no changes of its own"
+		}
+	}
+
+	return "nothing changed"
 }
 
 func (m Model) showOperation(msg oplogview.ShowMsg) (tea.Model, tea.Cmd) {
