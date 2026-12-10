@@ -204,7 +204,7 @@ func TestDock_ClosingGivesTheLogItsRoomBack(t *testing.T) {
 		t.Fatal("the second alt+p left the dock open")
 	}
 
-	for _, line := range strings.Split(m.logPane(), "\n") {
+	for line := range strings.SplitSeq(m.logPane(), "\n") {
 		if strings.Contains(tuitest.StripANSI(line), "│ ") {
 			t.Fatalf("the closed dock still draws beside the log: %q", tuitest.StripANSI(line))
 		}

@@ -669,7 +669,7 @@ func TestUnreadCounts_RightFromLaunch(t *testing.T) {
 
 // rowOf is the frame's first line that holds text.
 func rowOf(frame, text string) string {
-	for _, line := range strings.Split(frame, "\n") {
+	for line := range strings.SplitSeq(frame, "\n") {
 		if strings.Contains(line, " "+text+" ") {
 			return line
 		}

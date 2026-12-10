@@ -307,8 +307,7 @@ func FullOutput(err error) string {
 		return ""
 	}
 
-	var failed *CommandError
-	if errors.As(err, &failed) {
+	if failed, ok := errors.AsType[*CommandError](err); ok {
 		return failed.Output()
 	}
 

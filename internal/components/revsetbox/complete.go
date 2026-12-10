@@ -1,6 +1,7 @@
 package revsetbox
 
 import (
+	"slices"
 	"sort"
 	"strings"
 )
@@ -42,10 +43,8 @@ func signatureHelp(name string, aliases []string) (string, bool) {
 		return spec.Signature + "  " + spec.Blurb, true
 	}
 
-	for _, alias := range aliases {
-		if alias == name {
-			return name + "()  repo revset alias", true
-		}
+	if slices.Contains(aliases, name) {
+		return name + "()  repo revset alias", true
 	}
 
 	return "", false

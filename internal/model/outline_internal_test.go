@@ -407,7 +407,7 @@ func TestOutline_BesideTheDockKeepsTheDescription(t *testing.T) {
 
 // outlineRow is the outline's part of the row naming change, the dock beside it cut off.
 func outlineRow(m Model, change string) string {
-	for _, line := range strings.Split(tuitest.StripANSI(m.render()), "\n") {
+	for line := range strings.SplitSeq(tuitest.StripANSI(m.render()), "\n") {
 		if strings.Contains(line, change) {
 			row, _, _ := strings.Cut(line, "│")
 

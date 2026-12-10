@@ -43,22 +43,14 @@ func probe(ctx context.Context, client *jj.Client, wantRevset bool) (string, str
 		rootErr, rErr error
 	)
 
-	wait.Add(1)
-
-	go func() {
-		defer wait.Done()
-
+	wait.Go(func() {
 		root, rootErr = client.Root(ctx)
-	}()
+	})
 
 	if wantRevset {
-		wait.Add(1)
-
-		go func() {
-			defer wait.Done()
-
+		wait.Go(func() {
 			revset, rErr = client.DefaultRevset(ctx)
-		}()
+		})
 	}
 
 	wait.Wait()

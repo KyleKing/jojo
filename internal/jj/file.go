@@ -52,7 +52,7 @@ func (c *Client) conflicts(ctx context.Context, revision string) ([]string, erro
 func parseFileSummary(out string) []FileChange {
 	files := []FileChange{}
 
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		status, path, ok := strings.Cut(line, " ")
 		if !ok || path == "" {
 			continue
@@ -71,7 +71,7 @@ var conflictSuffix = regexp.MustCompile(`\s+\d+-sided conflict.*$`)
 func parseConflictList(out string) []string {
 	var paths []string
 
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		if path := conflictSuffix.ReplaceAllString(line, ""); path != "" && path != line {
 			paths = append(paths, path)
 		}

@@ -52,7 +52,7 @@ func badRef(name string) bool {
 		return true
 	}
 
-	for _, part := range strings.Split(name, "/") {
+	for part := range strings.SplitSeq(name, "/") {
 		if strings.HasPrefix(part, ".") || part == "" {
 			return true
 		}

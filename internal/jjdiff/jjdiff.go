@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -198,8 +199,8 @@ func Outcome(mode Mode, rev string, err error, wrote bool, stderr string) string
 // lastOutcome is the last stderr line that starts with OutcomePrefix, without it.
 func lastOutcome(stderr string) string {
 	lines := strings.Split(strings.TrimRight(stderr, "\n"), "\n")
-	for i := len(lines) - 1; i >= 0; i-- {
-		if said, ok := strings.CutPrefix(strings.TrimSpace(lines[i]), OutcomePrefix); ok {
+	for _, line := range slices.Backward(lines) {
+		if said, ok := strings.CutPrefix(strings.TrimSpace(line), OutcomePrefix); ok {
 			return said
 		}
 	}

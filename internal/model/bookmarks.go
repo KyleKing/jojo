@@ -107,7 +107,7 @@ const nothingToPushNotice = "Nothing changed."
 func noticeLines(notice string) []string {
 	var out []string
 
-	for _, line := range strings.Split(notice, "\n") {
+	for line := range strings.SplitSeq(notice, "\n") {
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "" || trimmed == dryRunNotice {
 			continue

@@ -67,7 +67,7 @@ func (c *Client) PushNames(ctx context.Context, changeIDs []string) (map[string]
 		}
 	}
 
-	for _, record := range strings.Split(text, recordSep) {
+	for record := range strings.SplitSeq(text, recordSep) {
 		id, name, ok := strings.Cut(strings.TrimLeft(record, "\n"), pushNameSep)
 		if ok && name != "" {
 			out[id] = name
@@ -91,7 +91,7 @@ func (c *Client) Described(ctx context.Context, changeIDs []string) (map[string]
 		return nil, err
 	}
 
-	for _, record := range strings.Split(text, recordSep) {
+	for record := range strings.SplitSeq(text, recordSep) {
 		fields := strings.SplitN(strings.TrimLeft(record, "\n"), fieldSep, describedFields)
 		if len(fields) != describedFields {
 			continue

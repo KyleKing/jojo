@@ -1,6 +1,8 @@
 package model
 
 import (
+	"maps"
+
 	tea "charm.land/bubbletea/v2"
 	"github.com/kyleking/aragonite/seen"
 
@@ -81,9 +83,7 @@ func (m Model) applyStats(msg statsMsg) (Model, tea.Cmd) {
 		return m, nil
 	}
 
-	for id, stats := range msg.stats {
-		m.stats[id] = stats
-	}
+	maps.Copy(m.stats, msg.stats)
 
 	return m, m.loadStats()
 }

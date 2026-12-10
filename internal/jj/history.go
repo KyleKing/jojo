@@ -100,7 +100,7 @@ func (c *Client) FollowFile(ctx context.Context, origin FileOrigin, scope string
 
 	var names []string
 
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		fields := strings.Split(line, "\t")
 		if len(fields) != 3 { //nolint:mnd // status, source, target
 			continue
@@ -132,7 +132,7 @@ func (c *Client) followRenames(ctx context.Context, names []string, scope string
 
 		grown := names
 
-		for _, line := range strings.Split(out, "\n") {
+		for line := range strings.SplitSeq(out, "\n") {
 			source, target, ok := strings.Cut(line, "\t")
 			if ok && slices.Contains(names, target) {
 				grown = appendNew(grown, source)

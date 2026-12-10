@@ -65,7 +65,7 @@ func (c *Client) Stats(ctx context.Context, commitIDs []string) (map[string]Stat
 func parseStats(out string) map[string]Stats {
 	stats := map[string]Stats{}
 
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		fields := strings.Split(line, fieldSep)
 		if len(fields) != statsFieldCount {
 			continue

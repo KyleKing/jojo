@@ -74,7 +74,7 @@ func TestRead_HunkAtJumpHunkAndTheReadGlyph(t *testing.T) {
 func readRows(m Model) []string {
 	var read []string
 
-	for _, line := range strings.Split(m.DockView(62, 40, false), "\n") {
+	for line := range strings.SplitSeq(m.DockView(62, 40, false), "\n") {
 		if text := ansi.Strip(line); strings.Contains(text, ReadGlyph+" ") {
 			read = append(read, strings.TrimSpace(strings.TrimPrefix(text, "│ ")))
 		}

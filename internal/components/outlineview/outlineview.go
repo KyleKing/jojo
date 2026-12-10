@@ -512,8 +512,8 @@ func (m Model) titleText() string {
 // Name is what the stack is called: the bookmark nearest its tip, since that is the branch a review
 // of it is for, else the tip's change id.
 func (m Model) Name() string {
-	for i := len(m.chapters) - 1; i >= 0; i-- {
-		if names := m.chapters[i].Rev.LocalBookmarks; len(names) > 0 {
+	for _, v := range slices.Backward(m.chapters) {
+		if names := v.Rev.LocalBookmarks; len(names) > 0 {
 			return names[0]
 		}
 	}

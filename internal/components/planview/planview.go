@@ -250,7 +250,7 @@ func wrapWords(text string, first, rest int) []string {
 
 	width := first
 
-	for _, word := range strings.Split(text, " ") {
+	for word := range strings.SplitSeq(text, " ") {
 		switch {
 		case line == "":
 			line = word

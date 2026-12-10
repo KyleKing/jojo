@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -29,7 +30,7 @@ func FitHints(styles keyhint.Styles, hints []keyhint.Hint, width int) string {
 
 	lead, last := rendered[:len(rendered)-1], rendered[len(rendered)-1]
 
-	for n := len(lead) - 1; n >= 0; n-- {
+	for n := range slices.Backward(lead) {
 		kept := append(append([]string{}, lead[:n]...), ellipsis, last)
 		if candidate := join(kept); lipgloss.Width(candidate) <= width {
 			return candidate

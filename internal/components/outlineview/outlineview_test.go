@@ -230,7 +230,7 @@ func TestView_SelectedChapterIsOneEvenBarIn16Colors(t *testing.T) {
 
 			var selected string
 
-			for _, line := range strings.Split(m.View(), "\n") {
+			for line := range strings.SplitSeq(m.View(), "\n") {
 				if strings.Contains(tuitest.StripANSI(line), "vwtrlsqy") {
 					selected = line
 				}
@@ -261,7 +261,7 @@ func TestView_SelectedWorkingCopyKeepsItsUnderlineIn16Colors(t *testing.T) {
 	m.SetSize(80, 8)
 	m.Focus("yqosmzxt")
 
-	for _, line := range strings.Split(m.View(), "\n") {
+	for line := range strings.SplitSeq(m.View(), "\n") {
 		if !strings.Contains(tuitest.StripANSI(line), "yqosmzxt") {
 			continue
 		}

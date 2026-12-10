@@ -34,7 +34,7 @@ func NewRemoteBookmarks(notice string) ([]string, string) {
 		remote string
 	)
 
-	for _, line := range strings.Split(notice, "\n") {
+	for line := range strings.SplitSeq(notice, "\n") {
 		_, ref, found := strings.Cut(line, newBookmarkRefusal)
 		if !found {
 			continue

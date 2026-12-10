@@ -52,9 +52,9 @@ func cursorName(t *testing.T, m *workspaceview.Model) string {
 		return forget.Name
 	}
 
-	for _, line := range strings.Split(tuitest.StripANSI(m.View(testWidth, testHeight)), "\n") {
-		if idx := strings.Index(line, "@ "); idx != -1 {
-			return strings.SplitN(strings.TrimSpace(line[idx+len("@ "):]), " ", 2)[0]
+	for line := range strings.SplitSeq(tuitest.StripANSI(m.View(testWidth, testHeight)), "\n") {
+		if _, after, ok := strings.Cut(line, "@ "); ok {
+			return strings.SplitN(strings.TrimSpace(after), " ", 2)[0]
 		}
 	}
 

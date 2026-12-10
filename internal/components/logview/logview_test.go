@@ -487,14 +487,14 @@ func TestUnreadCountEndsTheDescription(t *testing.T) {
 		id := m.Selected().ChangeID
 		m.SetUnread(id, "◌3")
 
-		first := strings.SplitN(tuitest.StripANSI(m.View()), "\n", 2)[0]
+		first, _, _ := strings.Cut(tuitest.StripANSI(m.View()), "\n")
 		if !strings.Contains(first, "◌3") {
 			t.Errorf("at %d the row does not carry its count: %q", width, first)
 		}
 
 		m.SetUnread(id, "")
 
-		if first := strings.SplitN(tuitest.StripANSI(m.View()), "\n", 2)[0]; strings.Contains(first, "◌") {
+		if first, _, _ := strings.Cut(tuitest.StripANSI(m.View()), "\n"); strings.Contains(first, "◌") {
 			t.Errorf("at %d a cleared count still draws: %q", width, first)
 		}
 	}
@@ -510,7 +510,7 @@ func TestView_SelectedRowKeepsBoldAndUnderlineIn16Colors(t *testing.T) {
 	m.SetSize(100, len(fixture()))
 	m.Focus("rnzxmskv")
 
-	for _, line := range strings.Split(m.View(), "\n") {
+	for line := range strings.SplitSeq(m.View(), "\n") {
 		if !strings.Contains(tuitest.StripANSI(line), "rnzxmskv") {
 			continue
 		}

@@ -193,7 +193,7 @@ func parseAdvances(out string) []Advance {
 
 	trunk := map[string]bool{}
 
-	for _, raw := range strings.Split(out, "\n") {
+	for raw := range strings.SplitSeq(out, "\n") {
 		fields := strings.Split(raw, fieldSep)
 		if len(fields) != advanceFieldCount {
 			continue

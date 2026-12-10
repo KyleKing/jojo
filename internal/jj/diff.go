@@ -94,7 +94,7 @@ func (c *Client) GitDiffs(ctx context.Context, commitIDs []string) (map[string]s
 
 	diffs := make(map[string]string, len(commitIDs))
 
-	for _, chunk := range strings.Split(out, commitSep) {
+	for chunk := range strings.SplitSeq(out, commitSep) {
 		commit, text, ok := strings.Cut(chunk, "\n")
 		if ok && commit != "" {
 			diffs[commit] = text

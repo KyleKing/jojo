@@ -154,7 +154,7 @@ var diffLinePrefixes = []string{
 func segments(text string) []segment {
 	var out []segment
 
-	for _, line := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
+	for line := range strings.SplitSeq(strings.TrimRight(text, "\n"), "\n") {
 		diff := strings.HasPrefix(line, "diff --git ") ||
 			(len(out) > 0 && out[len(out)-1].diff && inDiff(line))
 
@@ -383,9 +383,9 @@ func step(marks []int, cursor, dir int) int {
 		return marks[len(marks)-1]
 	}
 
-	for i := len(marks) - 1; i >= 0; i-- {
-		if marks[i] < cursor {
-			return marks[i]
+	for _, mark := range slices.Backward(marks) {
+		if mark < cursor {
+			return mark
 		}
 	}
 

@@ -42,7 +42,7 @@ func (c *Client) GitRemotes(ctx context.Context) ([]GitRemote, error) {
 
 	var remotes []GitRemote
 
-	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(out), "\n") {
 		name, url, ok := strings.Cut(strings.TrimSpace(line), " ")
 		if ok {
 			remotes = append(remotes, GitRemote{Name: name, URL: strings.TrimSpace(url)})
@@ -80,7 +80,7 @@ func (c *Client) ghResolved(ctx context.Context) map[string]string {
 		return out
 	}
 
-	for _, line := range strings.Split(strings.TrimSpace(string(text)), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(string(text)), "\n") {
 		key, value, ok := strings.Cut(line, " ")
 		if !ok {
 			continue

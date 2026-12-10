@@ -4,6 +4,7 @@
 package roundsview
 
 import (
+	"slices"
 	"strconv"
 
 	tea "charm.land/bubbletea/v2"
@@ -55,8 +56,8 @@ func New(skin ui.Skin) Model { return Model{skin: skin, list: listview.New[entry
 func (m *Model) Open(changeID string, list []rounds.Round, total, showing int) {
 	entries := []entry{{whole: true, index: -1}}
 
-	for i := len(list) - 1; i >= 0; i-- {
-		entries = append(entries, entry{round: list[i], index: i})
+	for i, l := range slices.Backward(list) {
+		entries = append(entries, entry{round: l, index: i})
 	}
 
 	cursor := 0
