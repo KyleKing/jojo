@@ -9,9 +9,9 @@ require (
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/charmbracelet/x/exp/golden v0.1.0
-	github.com/charmbracelet/x/vt v0.1.0
+	github.com/charmbracelet/x/vt v0.1.1
 	github.com/creack/pty v1.1.24
-	github.com/kyleking/aragonite v1.36.0
+	github.com/kyleking/aragonite v1.38.0
 	github.com/kyleking/jj-diff v0.19.3
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/quasilyte/go-ruleguard/dsl v0.3.23

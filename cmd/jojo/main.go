@@ -15,6 +15,7 @@ import (
 	"github.com/kyleking/aragonite/tui/coach"
 	"github.com/kyleking/aragonite/tui/icons"
 	"github.com/kyleking/aragonite/tui/launch"
+	"github.com/kyleking/aragonite/tui/resume"
 	"github.com/kyleking/aragonite/tui/theme"
 
 	"github.com/kyleking/jojo/internal/components/help"
@@ -232,7 +233,11 @@ func run() error {
 	// The renderer downsamples to the profile the skin was fitted to, detected the one way, so the two
 	// never disagree under tmux with COLORTERM set.
 	profile := tea.WithColorProfile(theme.Profile(os.Stdout, os.Environ()))
-	if _, err := tea.NewProgram(app, tea.WithContext(ctx), profile).Run(); err != nil {
+	program := tea.NewProgram(app, tea.WithContext(ctx), profile)
+	stop := resume.Watch(program)
+	defer stop()
+
+	if _, err := program.Run(); err != nil {
 		return fmt.Errorf("jojo exited: %w", err)
 	}
 
