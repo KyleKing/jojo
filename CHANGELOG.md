@@ -1,3 +1,17 @@
+## v0.33.0 (2026-12-10)
+
+### Feat
+
+- **tui**: redraw after the shell stops and resumes the program
+
+### Fix
+
+- **lint**: keep range-copy and modernize happy
+
+### Refactor
+
+- apply modernize lint fixes
+
 ## v0.32.1 (2026-12-02)
 
 ### Fix
